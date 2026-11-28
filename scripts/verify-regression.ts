@@ -157,8 +157,8 @@ async function runRegressionTests() {
     });
 
     assert.ok(exportSanity.success, `Export target must be valid: ${JSON.stringify(exportSanity)}`);
-    assert.ok(exportSanity.scrollWidth > 0, 'Target scrollWidth must be > 0');
-    assert.ok(exportSanity.scrollHeight > 0, 'Target scrollHeight must be > 0');
+    assert.ok(exportSanity.scrollWidth !== undefined && exportSanity.scrollWidth > 0, 'Target scrollWidth must be > 0');
+    assert.ok(exportSanity.scrollHeight !== undefined && exportSanity.scrollHeight > 0, 'Target scrollHeight must be > 0');
     assert.ok(exportSanity.hasSvg, 'Target must contain the SVG diagram');
     console.log(`   Export target scroll dimensions: ${exportSanity.scrollWidth}x${exportSanity.scrollHeight}px`);
     console.log('   ✅ Export DOM structure (:scope > div > div > div) is 100% intact.');
