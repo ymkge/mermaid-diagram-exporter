@@ -21,6 +21,7 @@ export default function HomePage() {
           svg={mermaidProps.svg}
           isRendering={mermaidProps.isRendering}
           zoomPanPinchRef={mermaidProps.zoomPanPinchRef}
+          fitToView={mermaidProps.fitToView}
         />
       </main>
       {mermaidProps.errorMessage && (

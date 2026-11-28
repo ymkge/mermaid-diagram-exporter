@@ -37,6 +37,8 @@ const scaleOptions = [
 ];
 
 interface ControlPanelProps {
+  svg: string;
+  isRendering: boolean;
   setCode: (code: string) => void;
   mermaidTheme: MermaidTheme;
   setMermaidTheme: (theme: MermaidTheme) => void;
@@ -48,10 +50,13 @@ interface ControlPanelProps {
   handleCopyToClipboard: () => void;
   handleSavePNG: () => void;
   zoomPanPinchRef: MutableRefObject<ReactZoomPanPinchRef | null>;
+  fitToView: (animationTime?: number) => void;
 }
 
 export const ControlPanel = ({ ...props }: ControlPanelProps) => {
-  const { zoomPanPinchRef } = props;
+  const { zoomPanPinchRef, fitToView } = props;
+  const isActionDisabled = !props.svg || props.isRendering || props.isGenerating;
+
   return (
     <Card className="mb-6">
       <CardContent className="p-4 flex flex-wrap items-center gap-4">
@@ -118,6 +123,9 @@ export const ControlPanel = ({ ...props }: ControlPanelProps) => {
             variant="outline"
             size="icon"
             onClick={() => zoomPanPinchRef.current?.zoomIn()}
+            disabled={isActionDisabled}
+            title="拡大"
+            aria-label="拡大"
           >
             <ZoomIn className="h-4 w-4" />
           </Button>
@@ -125,13 +133,19 @@ export const ControlPanel = ({ ...props }: ControlPanelProps) => {
             variant="outline"
             size="icon"
             onClick={() => zoomPanPinchRef.current?.zoomOut()}
+            disabled={isActionDisabled}
+            title="縮小"
+            aria-label="縮小"
           >
             <ZoomOut className="h-4 w-4" />
           </Button>
           <Button
             variant="outline"
             size="icon"
-            onClick={() => zoomPanPinchRef.current?.resetTransform()}
+            onClick={() => fitToView(200)}
+            disabled={isActionDisabled}
+            title="画面に合わせる"
+            aria-label="画面に合わせる"
           >
             <Expand className="h-4 w-4" />
           </Button>
@@ -141,14 +155,14 @@ export const ControlPanel = ({ ...props }: ControlPanelProps) => {
           <Button
             variant="outline"
             onClick={props.handleSaveSVG}
-            disabled={props.isGenerating}
+            disabled={isActionDisabled}
           >
             <FileText className="mr-2 h-4 w-4" /> SVG
           </Button>
           <Button
             variant="outline"
             onClick={props.handleSavePDF}
-            disabled={props.isGenerating}
+            disabled={isActionDisabled}
           >
             {props.isGenerating ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -159,7 +173,7 @@ export const ControlPanel = ({ ...props }: ControlPanelProps) => {
           </Button>
           <Button
             onClick={props.handleCopyToClipboard}
-            disabled={props.isGenerating}
+            disabled={isActionDisabled}
           >
             {props.isGenerating ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -168,7 +182,10 @@ export const ControlPanel = ({ ...props }: ControlPanelProps) => {
             )}
             コピー
           </Button>
-          <Button onClick={props.handleSavePNG} disabled={props.isGenerating}>
+          <Button
+            onClick={props.handleSavePNG}
+            disabled={isActionDisabled}
+          >
             {props.isGenerating ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
