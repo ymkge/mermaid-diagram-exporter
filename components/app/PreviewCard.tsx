@@ -7,30 +7,39 @@ import {
   TransformComponent,
   ReactZoomPanPinchRef,
 } from "react-zoom-pan-pinch";
-import { MutableRefObject } from "react";
+import { MutableRefObject, useEffect } from "react";
 
 interface PreviewCardProps {
   svg: string;
   isRendering: boolean;
   zoomPanPinchRef: MutableRefObject<ReactZoomPanPinchRef | null>;
+  fitToView: (animationTime?: number) => void;
 }
 
 export const PreviewCard = ({
   svg,
   isRendering,
   zoomPanPinchRef,
+  fitToView,
 }: PreviewCardProps) => {
+  // SVGが描画されたら、DOMツリーの確定後に自動フィットを実行
+  useEffect(() => {
+    if (!svg || isRendering) return;
+    const rafId = requestAnimationFrame(() => {
+      fitToView(0);
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [svg, isRendering, fitToView]);
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>Preview</CardTitle>
       </CardHeader>
       <CardContent
-        id="mermaid-preview-area" // エクスポート機能がこのIDを参照する
-        className="flex items-start justify-start h-[60vh] overflow-auto font-noto-sans"
+        id="mermaid-preview-area" // エクスポート機能がこのIDを参照する (:scope > div > div > div)
+        className="flex items-start justify-start h-[60vh] overflow-hidden font-noto-sans"
         // HACK: ダークモード時にTailwindの`bg-white`クラスが正しく適用されない問題への対策。
-        // select.tsxの事例と同様に、ビルドプロセスでクラスがパージされる問題の可能性が高い。
-        // インラインスタイルで直接背景色を指定することで、この問題を確実に回避する。
         style={{ backgroundColor: "#f0f0f0" }}
       >
         {isRendering ? (
@@ -42,13 +51,22 @@ export const PreviewCard = ({
           <TransformWrapper
             ref={zoomPanPinchRef}
             initialScale={1}
-            minScale={0.2}
+            minScale={0.02}
             maxScale={10}
+            centerZoomedOut={true}
+            onInit={() => {
+              requestAnimationFrame(() => {
+                fitToView(0);
+              });
+            }}
           >
             <TransformComponent
               wrapperStyle={{ width: "100%", height: "100%" }}
             >
-              <div dangerouslySetInnerHTML={{ __html: svg }} />
+              <div
+                className="[&>svg]:max-w-none"
+                dangerouslySetInnerHTML={{ __html: svg }}
+              />
             </TransformComponent>
           </TransformWrapper>
         ) : (
