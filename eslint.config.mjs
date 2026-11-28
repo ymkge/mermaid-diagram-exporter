@@ -19,6 +19,7 @@ const eslintConfig = [
       "build/**",
       "next-env.d.ts",
       "lib/mmdc-bin/**", // ここに追加
+      "scripts/**",
     ],
   },
 ];
